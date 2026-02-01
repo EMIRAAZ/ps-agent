@@ -1,4 +1,4 @@
-package com.psagent
+package com.psagent.app
 
 import android.app.Application
 import com.facebook.react.PackageList

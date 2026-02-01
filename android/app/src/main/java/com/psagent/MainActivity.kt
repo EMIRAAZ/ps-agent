@@ -1,4 +1,4 @@
-package com.psagent
+package com.psagent.app
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

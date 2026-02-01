@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Modal,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import CloseIcon from '../../assets/svg/svgicons/others/CloseIcon';
 import { fonts } from '../../../styles/fonts';
@@ -20,7 +19,7 @@ const AddNoteModal = ({ visible, onClose, lead, onSave }) => {
 
   const handleSave = async () => {
     if (!note.trim()) {
-        setShowInvalid(true);
+      setShowInvalid(true);
       return;
     }
 
@@ -36,6 +35,12 @@ const AddNoteModal = ({ visible, onClose, lead, onSave }) => {
     }
   };
 
+  useEffect(() => {
+    if (lead) {
+      setNote(lead.notes)
+    }
+  }, [lead]);
+
   const handleClose = () => {
     setNote('');
     onClose();
@@ -48,12 +53,12 @@ const AddNoteModal = ({ visible, onClose, lead, onSave }) => {
       animationType="fade"
       onRequestClose={handleClose}
     >
-        <InvalidInput 
-       visible={showInvalid}
-       onClose={() => setShowInvalid(false)}
-       heading={"Empty Note"}
-       subheading={"Please enter a note before saving."}
-       />
+      <InvalidInput
+        visible={showInvalid}
+        onClose={() => setShowInvalid(false)}
+        heading={"Empty Note"}
+        subheading={"Please enter a note before saving."}
+      />
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           {/* Header */}

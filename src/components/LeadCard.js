@@ -12,58 +12,51 @@ import PenIcon from '../assets/svg/svgicons/Home/PenIcon';
 import { fonts } from '../../styles/fonts';
 
 const LeadCard = ({ lead, onCall, onAddNote, onStatusChange }) => {
-  // Convert display status back to backend value
-  const getBackendStatus = (displayStatus) => {
-    switch(displayStatus) {
-      case 'Not Interested': return 'not interested';
-      case 'New': return 'interested';
-      case 'Pending': return 'pending';
-      case 'Closed': return 'closed';
-      case 'In Progress': return 'in_progress';
-      case 'Completed': return 'completed';
-      default: return displayStatus.toLowerCase();
-    }
-  };
-
-  const [selectedStatus, setSelectedStatus] = useState(getBackendStatus(lead.status));
-  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const leadStatusChange = [
-    {
-      label: 'Pending',
-      value: 'pending'
-    }, 
-    {
-      label: 'Closed',
-      value: 'closed'
-    }, 
-    {
-      label: "Interested",
-      value: "interested"
-    }, 
-    {
-      label: "Not Interested",
-      value: "not interested"
-    }
+    { label: 'Pending', value: 'pending' },
+    { label: 'Closed', value: 'closed' },
+    { label: "Interested", value: "interested" },
+    { label: "Not Interested", value: "not-interested" },
+    { label: "Qualified", value: "qualified" },
+    { label: "Agent", value: "agent" },
+    { label: "Agent To Agent", value: "agent-to-agent" },
+    { label: "Incorrect Details", value: "incorrect-details" },
+    { label: "EOI Submitted", value: "eoi-submitted" },
+    { label: "SPA Stage", value: "spa-stage" },
   ];
+
+
+  console.log(lead, 'lead')
+
+  // Map incoming label to value for Dropdown
+  const getInitialStatus = () => {
+    if (lead.status === 'New') return 'interested';
+    const found = leadStatusChange.find(item => item.label === lead.status);
+    return found ? found.value : lead.status;
+  };
+
+  const [selectedStatus, setSelectedStatus] = useState(getInitialStatus());
+  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const handleStatusChange = async (item) => {
     try {
       setSelectedStatus(item.value);
       setIsDropdownVisible(false);
-      
+
       // Call the parent callback with the new status
       if (onStatusChange) {
         await onStatusChange(lead.id, item.value);
       }
     } catch (error) {
       // Reset to previous status if update fails
-      setSelectedStatus(getBackendStatus(lead.status));
+      setSelectedStatus((lead.status));
       Alert.alert('Error', 'Failed to update status');
     }
   };
 
   const getStatusDisplayText = () => {
+    console.log(selectedStatus, 'selectedStatus')
     const statusItem = leadStatusChange.find(item => item.value === selectedStatus);
     return statusItem ? statusItem.label : lead.status;
   };
@@ -90,10 +83,13 @@ const LeadCard = ({ lead, onCall, onAddNote, onStatusChange }) => {
             Developer: <Text style={styles.infoValue}>{lead.developer}</Text>
           </Text>
         </View>
-        
+
         {/* Right side - Status and Action Buttons */}
         <View style={styles.rightContent}>
-          <View style={styles.statusContainer}>
+          <View style={[
+            styles.statusContainer,
+            (lead.isLocked || selectedStatus === 'closed') && { backgroundColor: '#605c5cff' } // change bg color when locked or status is closed
+          ]}>
             <Dropdown
               style={styles.statusDropdown}
               placeholderStyle={styles.statusText}
@@ -104,27 +100,28 @@ const LeadCard = ({ lead, onCall, onAddNote, onStatusChange }) => {
               valueField="value"
               placeholder={getStatusDisplayText()}
               value={selectedStatus}
-              onChange={handleStatusChange}
+              onChange={!lead.isLocked ? handleStatusChange : undefined} // disable change
               renderRightIcon={() => (
                 <Text style={styles.dropdownArrow}>▼</Text>
               )}
               itemTextStyle={styles.dropdownItemText}
               containerStyle={styles.dropdownContainer}
               showsVerticalScrollIndicator={false}
+              disable={lead.isLocked || selectedStatus === 'closed'} // disables dropdown interaction
             />
           </View>
-          
+
           <View style={styles.actionButtons}>
-            <TouchableOpacity 
-              style={styles.noteButton} 
+            <TouchableOpacity
+              style={styles.noteButton}
               onPress={() => onAddNote && onAddNote(lead)}
             >
               <PenIcon />
               <Text style={styles.noteButtonText}>Add Note</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.callButton} 
+
+            <TouchableOpacity
+              style={styles.callButton}
               onPress={() => onCall && onCall(lead)}
             >
               <CallIcon />
@@ -175,7 +172,7 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 16,
   },
   statusText: {
     fontSize: 12,
@@ -184,15 +181,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   dropdownArrow: {
-    fontSize: 8,
+    fontSize: 10,
     color: '#fff',
     marginLeft: 4,
   },
   dropdownContainer: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ddd',
+    borderRadius: 5,
+    // borderWidth: 1,
+    // borderColor: '#ddd',
     marginTop: 5,
+    width: 140,
   },
   dropdownItemText: {
     fontSize: 12,

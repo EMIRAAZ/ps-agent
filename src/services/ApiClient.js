@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { refreshToken, getTokens } from './AuthService';
 
-const API_URL = 'https://v1-api.propertyseller.com/api/v1/';
+// export const API_URL = 'http://172.20.10.3:4000/api/v1/';
+// export const API_URL = 'http://localxhost:4000/api/v1/';
+export const API_URL = 'https://v1-api.propertyseller.com/api/v1/';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -12,7 +14,7 @@ api.interceptors.request.use(
   async (config) => {
     const tokens = await getTokens();
     if (tokens?.accessToken) {
-      config.headers.Authorization = `Bearer ${tokens.accessToken}`; 
+      config.headers.Authorization = `Bearer ${tokens.accessToken}`;
     }
     return config;
   },
@@ -26,11 +28,11 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     console.log("Refreshing accessTokens in ApiClient");
     if (
-                (error.response?.status === 401 || error.response?.status === 403) &&
-                !originalRequest._retry // prevent infinite loops
-            ) {
+      (error.response?.status === 401 || error.response?.status === 403) &&
+      !originalRequest._retry // prevent infinite loops
+    ) {
       originalRequest._retry = true;
-      
+
       const newAccessToken = await refreshToken();
 
       if (newAccessToken) {

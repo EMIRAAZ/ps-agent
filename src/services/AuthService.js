@@ -1,12 +1,11 @@
 import axios from 'axios';
 import * as Keychain from 'react-native-keychain';
-import api from './ApiClient';
-const API_URL = 'https://v1-api.propertyseller.com/api/v1/';
+import api, { API_URL } from './ApiClient';
 
 export const login = async (username, password) => {
   try {
-    console.log("Entering credentials: username:",username);
-     console.log("Entering credentials: password:",password);
+    console.log("Entering credentials: username:", username);
+    console.log("Entering credentials: password:", password);
     const response = await axios.post(`${API_URL}agent/login`, {
       username,
       password,
@@ -17,11 +16,12 @@ export const login = async (username, password) => {
     await Keychain.setGenericPassword('tokens', JSON.stringify({
       accessToken,
       refreshToken,
+      user,
     }));
 
     console.log('🔐 Tokens stored after login.');
-    return { 
-      success: true, 
+    return {
+      success: true,
       user: user // Return user data for profile setup
     };
   } catch (error) {
@@ -70,6 +70,7 @@ export const refreshToken = async () => {
     const { token: accessToken, refreshToken: newRefreshToken } = response.data;
 
     await Keychain.setGenericPassword('tokens', JSON.stringify({
+      ...tokens,
       accessToken,
       refreshToken: newRefreshToken,
     }));

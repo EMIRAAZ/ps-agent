@@ -14,6 +14,8 @@ const AppNavigator = () => {
   const dispatch = useDispatch();
   const { initializing, isAuthenticated } = useSelector((state) => state.auth);
 
+  // console.log('initializing', initializing)
+
   useEffect(() => {
     dispatch(loadAuthState());
   }, [dispatch]);

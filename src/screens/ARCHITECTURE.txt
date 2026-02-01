@@ -1,0 +1,65 @@
+/**
+ * RegisterScreen Architecture Overview
+ * 
+ * ┌─────────────────────────────────────────────────────────────────┐
+ * │                      RegisterScreen.js                          │
+ * │                    (Main Container - 200 lines)                 │
+ * └─────────────────────────────────────────────────────────────────┘
+ *                                 │
+ *                 ┌───────────────┼───────────────┐
+ *                 │               │               │
+ *                 ▼               ▼               ▼
+ *         ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+ *         │   UI Layer   │ │  Logic Layer │ │ Data Layer   │
+ *         └──────────────┘ └──────────────┘ └──────────────┘
+ *                 │               │               │
+ *     ┌───────────┼───────┐       │       ┌───────┼───────┐
+ *     │           │       │       │       │       │       │
+ *     ▼           ▼       ▼       ▼       ▼       ▼       ▼
+ * ┌────────┐ ┌────────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐
+ * │FormInput│ │Password│ │Drop│ │Multi│ │use │ │use │ │Joi │
+ * │        │ │Input   │ │down│ │Select│ │Reg │ │Drop│ │Val │
+ * │        │ │        │ │    │ │     │ │Form│ │Data│ │    │
+ * └────────┘ └────────┘ └────┘ └────┘ └────┘ └────┘ └────┘
+ * 
+ * Components:
+ * ───────────
+ * 1. FormInput - Basic text input
+ * 2. PasswordInput - Password with show/hide
+ * 3. PasswordStrengthIndicator - Visual feedback
+ * 4. DropdownField - Single select
+ * 5. MultiSelectField - Multiple select
+ * 6. ErrorText - Error display
+ * 7. RegisterHeader - Title section
+ * 8. RegisterFooter - Login link
+ * 9. SubmitButton - Action button
+ * 
+ * Hooks:
+ * ──────
+ * 1. useRegisterForm - Form state & validation
+ * 2. useCountries - Fetch countries
+ * 3. useLanguages - Fetch languages
+ * 
+ * Validation:
+ * ───────────
+ * 1. registerSchema.js - Joi validation rules
+ * 2. passwordCriteria - Password rules
+ * 
+ * Utils:
+ * ──────
+ * 1. getSelectedLanguagesText - Format display
+ * 2. getErrorModalData - Error messages
+ * 
+ * Data Flow:
+ * ──────────
+ * User Input → Component → Hook → Validation → API → Response → UI Update
+ * 
+ * Benefits:
+ * ─────────
+ * ✓ Separation of Concerns
+ * ✓ Reusable Components
+ * ✓ Testable Logic
+ * ✓ Maintainable Code
+ * ✓ Type-Safe Validation
+ * ✓ Clean Architecture
+ */

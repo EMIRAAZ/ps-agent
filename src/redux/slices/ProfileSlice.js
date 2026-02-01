@@ -42,7 +42,9 @@ export const fetchProfileData = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await api.get('agent/count/leads');
-      
+
+      console.log(response, 'response for fetch profile data')
+
       if (response.data.success) {
         return response.data.data;
       } else {
@@ -64,7 +66,7 @@ const profileSlice = createSlice({
     username: '',
     image: null,
     createdAt: '',
-    
+
     // Lead counts from agent/count/leads
     newLeadsCount: 0,
     allLeadsCount: 0,
@@ -72,10 +74,10 @@ const profileSlice = createSlice({
     campaignNewLeadsCount: 0,
     campaignAllLeadsCount: 0,
     campaignClosedLeadsCount: 0,
-    
+
     // Commission (you might want to add this later)
     commission: '0',
-    
+
     // Loading states
     isLoading: false,
     error: null,
@@ -87,7 +89,7 @@ const profileSlice = createSlice({
       state.username = username;
       state.image = image;
       state.createdAt = createdAt;
-      
+
       // Auto-save to storage whenever user info is updated
       const profileData = {
         name,
@@ -102,7 +104,7 @@ const profileSlice = createSlice({
         campaignClosedLeadsCount: state.campaignClosedLeadsCount,
         commission: state.commission,
       };
-      
+
       AsyncStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
         .catch(error => console.log('❌ Error auto-saving profile:', error));
     },
@@ -115,14 +117,14 @@ const profileSlice = createSlice({
         campaignAllLeadsCount,
         campaignClosedLeadsCount
       } = action.payload;
-      
+
       state.newLeadsCount = newLeadsCount;
       state.allLeadsCount = allLeadsCount;
       state.closedLeadsCount = closedLeadsCount;
       state.campaignNewLeadsCount = campaignNewLeadsCount;
       state.campaignAllLeadsCount = campaignAllLeadsCount;
       state.campaignClosedLeadsCount = campaignClosedLeadsCount;
-      
+
       // Auto-save to storage whenever lead counts are updated
       const profileData = {
         name: state.name,
@@ -137,13 +139,13 @@ const profileSlice = createSlice({
         campaignClosedLeadsCount,
         commission: state.commission,
       };
-      
+
       AsyncStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
         .catch(error => console.log('❌ Error auto-saving profile:', error));
     },
     setCommission: (state, action) => {
       state.commission = action.payload;
-      
+
       // Auto-save to storage whenever commission is updated
       const profileData = {
         name: state.name,
@@ -158,7 +160,7 @@ const profileSlice = createSlice({
         campaignClosedLeadsCount: state.campaignClosedLeadsCount,
         commission: action.payload,
       };
-      
+
       AsyncStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
         .catch(error => console.log('❌ Error auto-saving profile:', error));
     },
@@ -175,7 +177,7 @@ const profileSlice = createSlice({
       state.campaignClosedLeadsCount = 0;
       state.commission = '0';
       state.error = null;
-      
+
       // Clear from storage when profile is cleared
       AsyncStorage.removeItem(PROFILE_STORAGE_KEY)
         .catch(error => console.log('❌ Error clearing profile from storage:', error));
@@ -199,7 +201,7 @@ const profileSlice = createSlice({
             campaignClosedLeadsCount,
             commission
           } = action.payload;
-          
+
           state.name = name || '';
           state.username = username || '';
           state.image = image || null;
@@ -236,7 +238,7 @@ const profileSlice = createSlice({
         state.campaignNewLeadsCount = action.payload.campaignNewLeadsCount;
         state.campaignAllLeadsCount = action.payload.campaignAllLeadsCount;
         state.campaignClosedLeadsCount = action.payload.campaignClosedLeadsCount;
-        
+
         // Auto-save to storage when API data is fetched
         const profileData = {
           name: state.name,
@@ -251,7 +253,7 @@ const profileSlice = createSlice({
           campaignClosedLeadsCount: action.payload.campaignClosedLeadsCount,
           commission: state.commission,
         };
-        
+
         AsyncStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
           .catch(error => console.log('❌ Error auto-saving profile after API fetch:', error));
       })
@@ -262,11 +264,11 @@ const profileSlice = createSlice({
   },
 });
 
-export const { 
-  setUserInfo, 
-  setLeadCounts, 
-  setCommission, 
-  clearProfileData 
+export const {
+  setUserInfo,
+  setLeadCounts,
+  setCommission,
+  clearProfileData
 } = profileSlice.actions;
 
 
