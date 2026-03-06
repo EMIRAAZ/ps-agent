@@ -12,14 +12,14 @@ import { login } from '../services/AuthService';
 export const useRegisterForm = () => {
     const navigation = useNavigation();
     const [formData, setFormData] = useState({
-        name: '',
-        username: '',
-        email: '',
-        number: '',
-        country: '',
+        name: 'nihad',
+        username: 'nihad',
+        email: 'example@gmail.com',
+        number: '232332332322',
+        country: 'ddfdfffffd',
         languages: [],
-        password: '',
-        confirmPassword: '',
+        password: 'Nihad@123#',
+        confirmPassword: 'Nihad@123#',
     });
 
     const [errors, setErrors] = useState({});
@@ -153,12 +153,16 @@ export const useRegisterForm = () => {
                 payload.number = formData.number;
             }
 
-            console.log('Sending payload:', payload);
+            console.log('Sending payload:', payload, API_URL);
 
-            const response = await axios.post(`${API_URL}/agent/signup`, payload);
+            const response = await axios.post(`${API_URL}/auth/user/signup`, payload);
 
             console.log('Registration successful:', response.data);
 
+            // Return success without auto-login
+            return { success: true, data: response.data, autoLogin: false };
+
+            /* Auto-login disabled as per user request
             // Auto-login after registration
             const loginResult = await login(formData.username, formData.password);
 
@@ -167,6 +171,7 @@ export const useRegisterForm = () => {
             }
 
             return { success: true, data: response.data, autoLogin: false };
+            */
         } catch (error) {
             console.error('Registration error:', error.response?.data || error.message);
 

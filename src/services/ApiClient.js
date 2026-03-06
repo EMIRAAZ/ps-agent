@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { refreshToken, getTokens } from './AuthService';
 
-// export const API_URL = 'http://172.20.10.3:4000/api/v1/';
+export const API_URL = 'http://172.20.10.3:4000/api/v1/';
 // export const API_URL = 'http://localxhost:4000/api/v1/';
-export const API_URL = 'https://v1-api.propertyseller.com/api/v1/';
+// export const API_URL = 'https://v1-api.propertyseller.com/api/v1/';
 
 const api = axios.create({
   baseURL: API_URL,

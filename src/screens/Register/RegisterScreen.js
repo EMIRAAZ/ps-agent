@@ -69,6 +69,9 @@ const RegisterScreen = () => {
     const slideAnim = useRef(new Animated.Value(0)).current;
     const [showInvalid, setShowInvalid] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [termsError, setTermsError] = useState(false);
+    const scrollViewRef = useRef(null);
 
     // Steps Configuration
     const steps = [
@@ -114,25 +117,33 @@ const RegisterScreen = () => {
         }
     };
 
+    const handleTermsToggle = () => {
+        setTermsAccepted(!termsAccepted);
+        if (!termsAccepted) {
+            setTermsError(false);
+        }
+    };
+
     const onSubmit = async () => {
+        if (!termsAccepted) {
+            setTermsError(true);
+            // Scroll to bottom to show terms checkbox
+            scrollViewRef.current?.scrollToEnd({ animated: true });
+            return;
+        }
+
         const result = await handleRegister();
         if (result.success) {
-            if (result.autoLogin) {
-                // Auto-login successful
-                console.log('Auto-login triggering...');
-                dispatch(loginUser({ user: result.data.user }));
-            } else {
-                Alert.alert(
-                    'Success',
-                    'Registration successful! Please login.',
-                    [
-                        {
-                            text: 'OK',
-                            onPress: () => navigation.navigate('Login')
-                        }
-                    ]
-                );
-            }
+            Alert.alert(
+                'Success',
+                'Registration successful! Please login.',
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => navigation.navigate('Login')
+                    }
+                ]
+            );
         } else {
             setErrorMessage(result.error);
             setShowInvalid(true);
@@ -160,6 +171,7 @@ const RegisterScreen = () => {
                 {/* Main Wrapper with Max Width Constraint */}
                 <View style={styles.mainWrapper}>
                     <ScrollView
+                        ref={scrollViewRef}
                         contentContainerStyle={styles.scrollContent}
                         keyboardShouldPersistTaps="handled"
                         showsVerticalScrollIndicator={false}
@@ -231,6 +243,9 @@ const RegisterScreen = () => {
                                             togglePasswordVisibility={togglePasswordVisibility}
                                             isConfirmPasswordHidden={isConfirmPasswordHidden}
                                             toggleConfirmPasswordVisibility={toggleConfirmPasswordVisibility}
+                                            termsAccepted={termsAccepted}
+                                            setTermsAccepted={handleTermsToggle}
+                                            termsError={termsError}
                                         />
                                     </View>
                                 </Animated.View>

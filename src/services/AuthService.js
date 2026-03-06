@@ -6,7 +6,7 @@ export const login = async (username, password) => {
   try {
     console.log("Entering credentials: username:", username);
     console.log("Entering credentials: password:", password);
-    const response = await axios.post(`${API_URL}agent/login`, {
+    const response = await axios.post(`${API_URL}auth/user/signup`, {
       username,
       password,
     });
